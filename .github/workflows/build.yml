@@ -23,6 +23,25 @@ jobs:
             unzip -o "$ZIP_FILE" -x '.github/*'
           fi
 
+      - name: Auto-patch 26.1.2 Gradle & Fabric configs
+        run: |
+          if [ -f "build.gradle" ]; then
+            sed -i "s/id 'fabric-loom'/id 'net.fabricmc.fabric-loom'/g" build.gradle
+            sed -i "s/1\.16-SNAPSHOT/1.17-SNAPSHOT/g" build.gradle
+            sed -i "s/modImplementation/implementation/g" build.gradle
+            sed -i "s/VERSION_21/VERSION_25/g" build.gradle
+          fi
+          if [ -f "gradle.properties" ]; then
+            sed -i "s/loader_version=0\.16\.14/loader_version=0.19.3/g" gradle.properties
+            sed -i "s/fabric_version=0\.119\.2+26\.1\.2/fabric_version=0.146.1+26.1.2/g" gradle.properties
+          fi
+          if [ -f "src/main/resources/fabric.mod.json" ]; then
+            sed -i 's/"java": ">=21"/"java": ">=25"/g' src/main/resources/fabric.mod.json
+          fi
+          if [ -f "src/main/resources/echo_silence.mixins.json" ]; then
+            sed -i 's/"JAVA_21"/"JAVA_25"/g' src/main/resources/echo_silence.mixins.json
+          fi
+
       - name: Convert audio_source WAV files to OGG
         run: |
           mkdir -p "src/main/resources/assets/echo_silence/sounds"
@@ -34,16 +53,16 @@ jobs:
             done
           fi
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.1'
+          gradle-version: '9.6.0'
 
       - name: Build Fabric mod JAR
         run: gradle build --no-daemon
