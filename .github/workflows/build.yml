@@ -1,0 +1,57 @@
+name: Build echo_silence Fabric JAR
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools (ffmpeg & unzip)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
+
+      - name: Auto-unpack single uploaded .zip archive
+        run: |
+          if ls *.zip 1> /dev/null 2>&1; then
+            ZIP_FILE="$(ls -t *.zip | head -n1)"
+            echo "Unpacking $ZIP_FILE ..."
+            unzip -o "$ZIP_FILE" -x '.github/*'
+          fi
+
+      - name: Convert audio_source WAV files to OGG
+        run: |
+          mkdir -p "src/main/resources/assets/echo_silence/sounds"
+          if [ -d "audio_source" ]; then
+            for wav in audio_source/*.wav; do
+              [ -f "$wav" ] || continue
+              name="$(basename "$wav" .wav)"
+              ffmpeg -y -i "$wav" -ac 1 -ar 44100 -c:a libvorbis -q:a 4 "src/main/resources/assets/echo_silence/sounds/${name}.ogg"
+            done
+          fi
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Build Fabric mod JAR
+        run: gradle build --no-daemon
+
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: echo_silence-26.1.2-jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
