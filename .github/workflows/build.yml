@@ -46,6 +46,12 @@ jobs:
             sed -i 's/monster\.Spider;/monster.spider.Spider;/g' src/main/java/com/player/echosilence/VanillaHorrorTweaks.java
             sed -i 's/monster\.Zombie;/monster.zombie.Zombie;/g' src/main/java/com/player/echosilence/VanillaHorrorTweaks.java
           fi
+          if [ -f "src/main/java/com/player/echosilence/EchoCommands.java" ]; then
+            sed -i 's/int drain = HorrorWeatherManager\.getCurrentSanityDrain();/int drain = (int) HorrorWeatherManager.getCurrentSanityDrain();/g' src/main/java/com/player/echosilence/EchoCommands.java
+          fi
+          if [ -f "src/main/java/com/player/echosilence/world/HorrorWorldPopulator.java" ]; then
+            sed -i 's/ServerChunkEvents\.CHUNK_LOAD\.register((level, chunk) -> {/ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {/g' src/main/java/com/player/echosilence/world/HorrorWorldPopulator.java
+          fi
 
       - name: Convert audio_source WAV files to OGG
         run: |
